@@ -134,9 +134,23 @@ jobs:
           # including the native libraries of ONNX Runtime. If that fails, Godot
           # still exits with zero and writes a package without the C# part, so
           # we check its output for errors ourselves.
+          #
+          # We ignore the harmless errors: the leaks reported at the exit, and
+          # the error of the Android export plugin at the exit (see below).
+          #
+          # NOTE (mristin):
+          # The Android export plugin reports "EditorSettings not instantiated
+          # yet when getting setting "export/android/..."" at the exit now and
+          # then, although we export no Android package. This is a bug in
+          # Godot: the plugin starts a thread in every editor session, also in
+          # a headless export without any Android preset, which reads the
+          # editor settings every 3 seconds. If it reads them after the editor
+          # destroyed them, but before the thread is stopped, Godot reports
+          # the error. The export itself is complete by then. See:
+          # https://github.com/godotengine/godot/issues/126006
           export_release() {
             "$GODOT" --headless --path . --export-release "$1" "$2" 2>&1 | tee "build/export-$1.log"
-            if grep -E "^(ERROR|SCRIPT ERROR)" "build/export-$1.log" | grep -v -E "leaked|still in use|Pages in use|Unreferenced static"; then
+            if grep -E "^(ERROR|SCRIPT ERROR)" "build/export-$1.log" | grep -v -E 'leaked|still in use|Pages in use|Unreferenced static|EditorSettings not instantiated yet when getting setting "export/android/'; then
               echo "The export for $1 reported errors." >&2
               exit 1
             fi
