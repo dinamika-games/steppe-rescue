@@ -140,7 +140,7 @@ venv/bin/python dev/continuous_integration/precommit.py --overwrite
 The script:
 
 1. re-formats the code (`reformat`): the GDScripts with `gdformat`, the C# code with `dotnet format` and the Python scripts in `dev/` with `black`,
-2. lints the GDScripts with `gdlint` (`lint`),
+2. lints the GDScripts with `gdlint`, and the GitHub workflows with `actionlint` and `shellcheck` (`lint`),
 3. updates and checks the translations (`translations`),
 4. runs the C# unit tests (`dotnet-test`),
 5. builds the C# part of the game, so that Godot can load it (`build`),
@@ -197,7 +197,7 @@ The macOS app is universal and runs on the Intel and the Apple Silicon Macs.
 We stay with ONNX Runtime 1.19, the last version whose libraries for macOS run on macOS 11 on both (from 1.20 on, they need macOS 13.3, and from 1.24 on, there is none for the Intel Macs); see `SteppeRescue.csproj`.
 On macOS 10.15, which .NET 8 still runs on, the game reports that the camera failed, and the keys still ride.
 ONNX Runtime 1.16 would run there, too, but runs the pose 15-20% slower; our models (opset 11) give the same keypoints on 1.16, 1.19 and 1.24.
-The app is signed ad hoc and not notarized, so the players open it the first time with a right click and Open.
+The publish workflow (`.github/workflows/publish.yaml`) signs and notarizes the macOS app on a release with the shared workflow of the organization (`dinamika-games/.github`, `notarize-macos.yml`); a local export is signed only ad hoc, so you open it the first time with a right click and Open.
 
 ### The camera on Windows
 
